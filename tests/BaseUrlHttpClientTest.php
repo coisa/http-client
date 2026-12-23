@@ -17,6 +17,7 @@ namespace CoiSA\Http\Client;
 
 use CoiSA\Http\Message\BaseUriFactory;
 use CoiSA\Http\Message\BaseUrlRequestFactory;
+use Nyholm\Psr7\Uri;
 use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
@@ -148,6 +149,11 @@ final class BaseUrlHttpClientTest extends TestCase
     {
         $uri = uniqid('uri');
 
+        $this->baseUriFactory->getBaseUri()->willReturn(new Uri('https://example.invalid/base'));
+        $this->uri->getScheme()->willReturn('');
+        $this->uri->getAuthority()->willReturn('');
+        $this->uri->getPath()->willReturn('/base/synthetic');
+        $this->uri->withPath('/base/synthetic')->willReturn($this->uri->reveal());
         $this->uri->__toString()->willReturn($uri)->shouldBeCalled();
         $this->request->getUri()->willReturn($this->uri->reveal())->shouldBeCalled();
         $this->baseUriFactory->createUri($uri)->willReturn($this->uri->reveal())->shouldBeCalledOnce();

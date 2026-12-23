@@ -75,9 +75,23 @@ class BaseUrlHttpClient implements HttpClientInterface, LoggerAwareInterface
 
     public function sendRequest(RequestInterface $request): ResponseInterface
     {
+        /** @var BaseUriFactory $baseUriFactory */
         $baseUriFactory = $this->requestFactory->getBaseUriFactory();
+        $baseUri = $baseUriFactory->getBaseUri();
+        $basePath = rtrim($baseUri->getPath(), '/');
+        $uri = $request->getUri();
+        $alreadyResolved = $uri->getScheme() === $baseUri->getScheme()
+            && $uri->getAuthority() === $baseUri->getAuthority()
+            && (
+                '' === $basePath
+                || $uri->getPath() === $basePath
+                || 0 === strpos($uri->getPath(), $basePath . '/')
+            );
 
-        $newUri     = $baseUriFactory->createUri((string) $request->getUri());
+        $newUri = $alreadyResolved ? $uri : $baseUriFactory->createUri((string) $uri);
+        if ('' === $basePath || 0 === strpos($newUri->getPath(), $basePath . '/')) {
+            $newUri = $newUri->withPath($basePath . '/' . ltrim(substr($newUri->getPath(), strlen($basePath)), '/'));
+        }
         $newRequest = $request->withUri($newUri);
 
         $response = $this->client->sendRequest($newRequest);
