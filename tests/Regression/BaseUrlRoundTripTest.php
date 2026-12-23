@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+
 namespace CoiSA\Http\Client\Regression;
 
 use CoiSA\Http\Client\BaseUrlHttpClient;
@@ -25,7 +26,9 @@ final class BaseUrlRoundTripTest extends TestCase
         foreach ($bases as $base) {
             foreach (['created', 'relative', 'leading', 'foreign', 'boundary'] as $mode) {
                 $transport = new class implements ClientInterface {
-                    public $seen = [];
+                    /** @var RequestInterface[] */
+                    public array $seen = [];
+
                     public function sendRequest(RequestInterface $request): ResponseInterface
                     {
                         $this->seen[] = $request;
